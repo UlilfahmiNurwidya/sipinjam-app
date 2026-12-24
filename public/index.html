@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SiPinjam – Aplikasi Peminjaman Barang</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-icon">📦</div>
+      <h1>SiPinjam</h1>
+      <p>Aplikasi Peminjaman Barang – Chill Group</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Masuk</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">Daftar</button>
+    </div>
+    <div id="login-form">
+      <div class="form-group">
+        <label>Email</label>
+        <input class="form-control" id="login-email" type="email" placeholder="email@mahasiswa.ac.id">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input class="form-control" id="login-pass" type="password" placeholder="••••••••">
+      </div>
+      <div class="form-group">
+        <label>Masuk sebagai</label>
+        <select class="form-control" id="login-role">
+          <option value="mahasiswa">Mahasiswa / Pengguna</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doLogin()">Masuk →</button>
+    </div>
+    <div id="register-form" style="display:none">
+      <div class="two-col">
+        <div class="form-group">
+          <label>Nama Lengkap</label>
+          <input class="form-control" id="reg-nama" placeholder="Nama lengkap">
+        </div>
+        <div class="form-group">
+          <label>NIM / NIP</label>
+          <input class="form-control" id="reg-nim" placeholder="103112430XXX">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input class="form-control" id="reg-email" type="email" placeholder="email@mahasiswa.ac.id">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input class="form-control" id="reg-pass" type="password" placeholder="Min. 6 karakter">
+      </div>
+      <div class="form-group">
+        <label>Fakultas / Unit</label>
+        <input class="form-control" id="reg-fakultas" placeholder="Teknik Informatika">
+      </div>
+      <div class="form-group">
+        <label>No. HP</label>
+        <input class="form-control" id="reg-hp" placeholder="08xxxxxxxxxx">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doRegister()">Daftar Sekarang</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none;">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="logo-box">📦</div>
+        <span>SiPinjam</span>
+      </div>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-info">
+        <div class="user-avatar" id="sb-avatar">M</div>
+        <div>
+          <div class="name" id="sb-name">Pengguna</div>
+          <span class="role-badge" id="sb-role">Mahasiswa</span>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-nav"></nav>
+    <div class="sidebar-footer">
+      <div class="nav-item" onclick="logout()" style="color:rgba(255,100,100,0.85)">
+        <span class="icon">🚪</span> Keluar
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title" id="page-title">Dashboard</div>
+        <div class="page-subtitle" id="page-subtitle">Selamat datang kembali 👋</div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="stat-grid" id="stat-grid"></div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">📋 Peminjaman Terbaru</div>
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>Barang</th><th>Peminjam</th><th>Status</th></tr></thead>
+              <tbody id="dash-recent"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">🔔 Notifikasi Terbaru</div>
+          <div id="dash-notif"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BARANG -->
+    <div class="page" id="page-barang">
+      <div class="toolbar">
+        <input class="search-input" placeholder="🔍 Cari barang…" oninput="filterBarang(this.value)">
+        <select class="form-control" style="width:160px" onchange="filterKategoriBarang(this.value)" id="filter-kategori">
+          <option value="">Semua Kategori</option>
+        </select>
+        <button class="btn btn-primary" id="btn-tambah-barang" onclick="openModalBarang()">+ Tambah Barang</button>
+      </div>
+      <div class="card">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>Nama Barang</th><th>Kategori</th><th>Kondisi</th><th>Status</th><th>Lokasi</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="tbl-barang"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PEMINJAMAN -->
+    <div class="page" id="page-peminjaman">
+      <div class="toolbar">
+        <input class="search-input" placeholder="🔍 Cari peminjaman…" oninput="filterPeminjaman(this.value)">
+        <select class="form-control" style="width:160px" onchange="filterStatusPinjam(this.value)">
+          <option value="">Semua Status</option>
+          <option value="Menunggu">Menunggu</option>
+          <option value="Disetujui">Disetujui</option>
+          <option value="Ditolak">Ditolak</option>
+          <option value="Selesai">Selesai</option>
+        </select>
+        <button class="btn btn-accent" id="btn-ajukan-pinjam" onclick="openModal('modal-peminjaman')">+ Ajukan Peminjaman</button>
+      </div>
+      <div class="card">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>Peminjam</th><th>Barang</th><th>Tgl Pinjam</th><th>Jatuh Tempo</th><th>Status</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="tbl-peminjaman"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PENGEMBALIAN -->
+    <div class="page" id="page-pengembalian">
+      <div class="toolbar">
+        <input class="search-input" placeholder="🔍 Cari pengembalian…" oninput="filterPengembalian(this.value)">
+      </div>
+      <div class="card">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>Peminjam</th><th>Barang</th><th>Tgl Kembali</th><th>Kondisi</th><th>Denda</th><th>Status</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="tbl-pengembalian"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DENDA -->
+    <div class="page" id="page-denda">
+      <div class="card">
+        <div class="card-title">💰 Data Denda</div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>Peminjam</th><th>Barang</th><th>Jenis Denda</th><th>Jumlah</th><th>Status Bayar</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="tbl-denda"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTIFIKASI -->
+    <div class="page" id="page-notifikasi">
+      <div class="card">
+        <div class="card-title">🔔 Semua Notifikasi</div>
+        <div id="list-notif"></div>
+      </div>
+    </div>
+
+    <!-- LAPORAN -->
+    <div class="page" id="page-laporan">
+      <div class="report-summary" id="report-summary"></div>
+      <div class="card">
+        <div class="card-title">📊 Riwayat Laporan Peminjaman</div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>ID Pinjam</th><th>Peminjam</th><th>Barang</th><th>Periode</th><th>Status</th><th>Denda</th></tr>
+            </thead>
+            <tbody id="tbl-laporan"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFIL -->
+    <div class="page" id="page-profil">
+      <div class="two-col">
+        <div class="card">
+          <div style="text-align:center;margin-bottom:24px">
+            <div class="profile-avatar-big" id="prof-avatar">M</div>
+            <div style="font-size:18px;font-weight:700" id="prof-name">Nama</div>
+            <div style="font-size:13px;color:var(--text-muted);margin-top:4px" id="prof-role">Mahasiswa</div>
+          </div>
+          <div id="prof-info"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">✏️ Update Profil</div>
+          <div class="form-group">
+            <label>Nama Lengkap</label>
+            <input class="form-control" id="edit-nama">
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input class="form-control" id="edit-email" type="email">
+          </div>
+          <div class="form-group">
+            <label>No. HP</label>
+            <input class="form-control" id="edit-hp">
+          </div>
+          <div class="form-group">
+            <label>Password Baru (opsional)</label>
+            <input class="form-control" id="edit-pass" type="password" placeholder="Kosongkan jika tidak diubah">
+          </div>
+          <button class="btn btn-primary btn-full" onclick="updateProfil()">Simpan Perubahan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MANAJEMEN USER (admin) -->
+    <div class="page" id="page-users">
+      <div class="card">
+        <div class="card-title">👥 Manajemen Pengguna</div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Nama</th><th>Email</th><th>NIM</th><th>Fakultas</th><th>Role</th><th>Bergabung</th></tr></thead>
+            <tbody id="tbl-users"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- KATEGORI (admin) -->
+    <div class="page" id="page-kategori">
+      <div class="toolbar">
+        <button class="btn btn-primary" onclick="openModal('modal-kategori')">+ Tambah Kategori</button>
+      </div>
+      <div class="card">
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Nama Kategori</th><th>Deskripsi</th><th>Jumlah Barang</th><th>Aksi</th></tr></thead>
+            <tbody id="tbl-kategori"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODAL BARANG -->
+<div class="modal-overlay" id="modal-barang">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-barang-title">Tambah Barang</div>
+      <button class="modal-close" onclick="closeModal('modal-barang')">✕</button>
+    </div>
+    <input type="hidden" id="edit-barang-id">
+    <div class="two-col">
+      <div class="form-group">
+        <label>Nama Barang</label>
+        <input class="form-control" id="b-nama" placeholder="Proyektor Epson">
+      </div>
+      <div class="form-group">
+        <label>Kategori</label>
+        <select class="form-control" id="b-kategori"></select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Deskripsi</label>
+      <input class="form-control" id="b-deskripsi" placeholder="Deskripsi singkat barang">
+    </div>
+    <div class="two-col">
+      <div class="form-group">
+        <label>Kondisi</label>
+        <select class="form-control" id="b-kondisi">
+          <option>Baik</option><option>Cukup Baik</option><option>Rusak</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select class="form-control" id="b-status">
+          <option>Tersedia</option><option>Dipinjam</option><option>Rusak</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Lokasi</label>
+      <input class="form-control" id="b-lokasi" placeholder="Gudang A, Lantai 2">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-barang')">Batal</button>
+      <button class="btn btn-primary" onclick="simpanBarang()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PEMINJAMAN -->
+<div class="modal-overlay" id="modal-peminjaman">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Ajukan Peminjaman</div>
+      <button class="modal-close" onclick="closeModal('modal-peminjaman')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Pilih Barang</label>
+      <select class="form-control" id="pinjam-barang" onchange="cekKetersediaan(this.value)"></select>
+    </div>
+    <div id="ketersediaan-info" style="margin-bottom:12px"></div>
+    <div class="form-group">
+      <label>Keperluan</label>
+      <input class="form-control" id="pinjam-keperluan" placeholder="Presentasi tugas akhir">
+    </div>
+    <div class="two-col">
+      <div class="form-group">
+        <label>Tanggal Pinjam</label>
+        <input class="form-control" id="pinjam-tgl" type="date">
+      </div>
+      <div class="form-group">
+        <label>Durasi (hari)</label>
+        <select class="form-control" id="pinjam-durasi">
+          <option value="1">1 hari</option>
+          <option value="2">2 hari</option>
+          <option value="3">3 hari</option>
+          <option value="7">1 minggu</option>
+          <option value="14">2 minggu</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Catatan</label>
+      <input class="form-control" id="pinjam-catatan" placeholder="Catatan tambahan (opsional)">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-peminjaman')">Batal</button>
+      <button class="btn btn-accent" onclick="ajukanPeminjaman()">Ajukan Peminjaman</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PENGEMBALIAN -->
+<div class="modal-overlay" id="modal-pengembalian">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Proses Pengembalian</div>
+      <button class="modal-close" onclick="closeModal('modal-pengembalian')">✕</button>
+    </div>
+    <input type="hidden" id="kembali-pinjam-id">
+    <div id="kembali-info" style="margin-bottom:16px"></div>
+    <div class="two-col">
+      <div class="form-group">
+        <label>Tanggal Kembali</label>
+        <input class="form-control" id="kembali-tgl" type="date">
+      </div>
+      <div class="form-group">
+        <label>Kondisi Barang</label>
+        <select class="form-control" id="kembali-kondisi">
+          <option>Baik</option><option>Cukup Baik</option><option>Rusak</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Catatan</label>
+      <input class="form-control" id="kembali-catatan" placeholder="Catatan kondisi saat dikembalikan">
+    </div>
+    <div id="denda-preview" style="margin-bottom:12px"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-pengembalian')">Batal</button>
+      <button class="btn btn-success" onclick="prosesPengembalian()">Konfirmasi Pengembalian</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL KATEGORI -->
+<div class="modal-overlay" id="modal-kategori">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Tambah Kategori</div>
+      <button class="modal-close" onclick="closeModal('modal-kategori')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Nama Kategori</label>
+      <input class="form-control" id="kat-nama" placeholder="Elektronik, Alat Tulis, dll.">
+    </div>
+    <div class="form-group">
+      <label>Deskripsi</label>
+      <input class="form-control" id="kat-deskripsi" placeholder="Deskripsi kategori">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-kategori')">Batal</button>
+      <button class="btn btn-primary" onclick="simpanKategori()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DETAIL PEMINJAMAN -->
+<div class="modal-overlay" id="modal-detail-pinjam">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Detail Peminjaman</div>
+      <button class="modal-close" onclick="closeModal('modal-detail-pinjam')">✕</button>
+    </div>
+    <div id="detail-pinjam-body"></div>
+    <div class="modal-actions" id="detail-pinjam-actions"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
